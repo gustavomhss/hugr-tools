@@ -1,0 +1,65 @@
+{
+  "name": "@humanguardrail/tools",
+  "version": "0.1.0-dev.0",
+  "description": "HuGR native tools for agent harnesses, starting with Read",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:gustavomhss/hugr-tools",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "files": [
+    "dist",
+    "NOTICE",
+    "src/engine/research-toolkit/wasm"
+  ],
+  "imports": {
+    "#read-grammar/*": "./src/engine/research-toolkit/wasm/*"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "pi": {
+    "extensions": [
+      "./dist/pi/index.js"
+    ]
+  },
+  "scripts": {
+    "build": "tsgo",
+    "test": "node --test test/*.test.ts",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@effect/platform-node": "4.0.0-beta.83",
+    "@silvia-odwyer/photon-node": "0.3.4",
+    "clawpdf": "0.3.2",
+    "effect": "4.0.0-beta.83",
+    "exceljs": "4.4.0",
+    "htmlparser2": "8.0.2",
+    "jsonc-parser": "3.3.1",
+    "marked": "18.0.7",
+    "mime-types": "3.0.2",
+    "pdf-lib": "1.17.1",
+    "typebox": "1.3.27",
+    "web-tree-sitter": "0.25.10"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.8.0"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "1.8.0",
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "@types/mime-types": "3.0.1",
+    "@types/node": "24.10.0",
+    "@typescript/native-preview": "7.0.0-dev.20251207.1"
+  }
+}
