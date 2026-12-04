@@ -102,7 +102,7 @@ test("an authorization-time path replacement cannot return an image from outside
   const outside = path.join(directory, "outside")
   await mkdir(original, { recursive: true })
   await mkdir(outside)
-  const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aS2cAAAAASUVORK5CYII=", "base64")
+  const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC", "base64")
   await writeFile(path.join(original, "pixel.png"), image)
   await writeFile(path.join(outside, "pixel.png"), image)
   const state = { swap: false }

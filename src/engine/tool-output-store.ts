@@ -27,7 +27,7 @@ interface Interface {
 export class Service extends Context.Service<Service, Interface>()("HuGR/Read/OutputStore") {}
 
 const layer = Layer.effect(Service, Effect.sync(() => {
-  const artifacts = new Map<RetainedArtifact, string>()
+  const artifacts = new Map<string, { handle: RetainedArtifact; text: string }>()
   return Service.of({
     limits: () => Effect.succeed({ maxLines: 2_000, maxBytes: 50 * 1024 }),
     retain: (value, retention) => Effect.suspend(() => {
@@ -39,15 +39,18 @@ const layer = Layer.effect(Service, Effect.sync(() => {
         bytes,
         length: value.length,
       })
-      artifacts.set(artifact, value)
+      artifacts.set(artifact.path, { handle: artifact, text: value })
       retention.artifact = artifact
       return Effect.succeed(artifact)
     }),
     load: (handle) => Effect.suspend(() => {
-      const text = artifacts.get(handle)
-      return text === undefined ? Effect.fail(new Error("Read artifact expired.")) : Effect.succeed(text)
+      const artifact = artifacts.get(handle.path)
+      if (!artifact || artifact.handle.digest !== handle.digest || artifact.handle.bytes !== handle.bytes ||
+        artifact.handle.length !== handle.length)
+        return Effect.fail(new Error("Read artifact is unavailable."))
+      return Effect.succeed(artifact.text)
     }),
-    remove: (handle) => Effect.sync(() => { artifacts.delete(handle) }),
+    remove: (handle) => Effect.sync(() => { artifacts.delete(handle.path) }),
   })
 }))
 
