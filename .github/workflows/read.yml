@@ -1,0 +1,49 @@
+name: Read package
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installed-read:
+    name: Installed Read and Pi (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Record Node platform
+        run: node -p 'process.platform + " " + process.arch + " " + process.version'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build npm tarball
+        run: npm pack --pack-destination "$RUNNER_TEMP"
+      - name: Install tarball in a clean consumer
+        run: |
+          consumer="$RUNNER_TEMP/hugr-read-consumer"
+          mkdir -p "$consumer"
+          npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/humanguardrail-tools-*.tgz
+          echo "HUGR_READ_ENTRY=$consumer/node_modules/@humanguardrail/tools/dist/index.js" >> "$GITHUB_ENV"
+          echo "HUGR_PI_EXTENSION_PATH=$consumer/node_modules/@humanguardrail/tools/dist/pi/index.js" >> "$GITHUB_ENV"
+      - name: Exercise installed library and native Pi Read
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: hugr-read-installable
+          path: "${{ runner.temp }}/humanguardrail-tools-*.tgz"
+          if-no-files-found: error
