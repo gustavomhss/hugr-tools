@@ -6,6 +6,7 @@ import { test } from "node:test"
 import { fileURLToPath } from "node:url"
 import { fauxAssistantMessage, fauxProvider, fauxToolCall, getCurrentTools, type Message } from "@earendil-works/pi-ai"
 import { createAgentSession, DefaultResourceLoader, ModelRuntime, SessionManager, SettingsManager } from "@earendil-works/pi-coding-agent"
+import { assertChanges } from "./changes.ts"
 
 const extensionPath = process.env.HUGR_PI_EXTENSION_PATH ?? fileURLToPath(new URL("../dist/pi/index.js", import.meta.url))
 
@@ -70,8 +71,7 @@ test("Pi runs the HuGR extension through its native read slot", { timeout: 30_00
     (request) => {
       const comparison = result(request.messages, "compare")
       assert.equal(comparison.message.isError, false, comparison.text)
-      assert.match(comparison.text, /Read this before value/)
-      assert.match(comparison.text, /Read this after value/)
+      assertChanges(comparison.text, "# Usage\nRead this before value.\n\n", "# Usage\nRead this after value.\n\n", "before", "after")
       assert.doesNotMatch(comparison.text, /Different out-of-scope text/)
       return fauxAssistantMessage("Native Read verified.")
     },
