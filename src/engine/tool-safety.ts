@@ -2,7 +2,7 @@ export * as ToolSafety from "./tool-safety.js"
 
 import { Schema } from "effect"
 
-export class Denied extends Schema.TaggedErrorClass<Denied>()("ToolSafety.Denied", {
+export class Denied extends Schema.TaggedError<Denied>()("ToolSafety.Denied", {
   reason: Schema.String,
 }) {
   override get message() {

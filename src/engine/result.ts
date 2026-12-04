@@ -1,6 +1,6 @@
 import { Schema } from "effect"
 
-export class ToolFailure extends Schema.TaggedErrorClass<ToolFailure>()("ReadTool.Failure", {
+export class ToolFailure extends Schema.TaggedError<ToolFailure>()("ReadTool.Failure", {
   message: Schema.String,
 }) {}
 

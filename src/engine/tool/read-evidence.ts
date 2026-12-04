@@ -87,7 +87,7 @@ export const Current = Context.Reference<Observation | undefined>("@orchestra/Re
   defaultValue: () => undefined,
 })
 
-export class RevisionError extends Schema.TaggedErrorClass<RevisionError>()("ReadTool.RevisionError", {
+export class RevisionError extends Schema.TaggedError<RevisionError>()("ReadTool.RevisionError", {
   resource: Schema.String,
   reason: Schema.Literals(["changed", "unverified", "source"]),
 }) {

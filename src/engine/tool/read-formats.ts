@@ -14,7 +14,7 @@ import { ReadFormatSelect } from "./read-format-select.js"
 
 export const MAX_SOURCE_BYTES = 4 * 1024 * 1024
 export type Select = ReadFormatSelect.Input | { readonly outline: true }
-export class FormatError extends Schema.TaggedErrorClass<FormatError>()("ReadTool.FormatError", {
+export class FormatError extends Schema.TaggedError<FormatError>()("ReadTool.FormatError", {
   reason: Schema.Literals(["unsupported", "invalid", "range", "encoding", "limit", "unavailable"]),
   detail: Schema.String,
 }) {
@@ -114,7 +114,7 @@ const capture = Effect.fn("ReadFormats.capture")(function* (fs: FSUtil.Interface
   if (!before.isFile())
     return yield* new FormatError({ reason: "unsupported", detail: "Format extraction requires a file." })
   return yield* Effect.scoped(Effect.gen(function* () {
-    const file = yield* fs.open(path, { flag: "r" })
+    const file = yield* fs.open(path)
     const held = yield* fs.fileIdentity(file)
     if (!held.isFile() || !FSUtil.sameIdentity(before, held) || !FSUtil.samePath(path, yield* fs.realPath(path)) ||
       !FSUtil.sameIdentity(held, yield* fs.pathIdentity(path)))

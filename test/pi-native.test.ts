@@ -77,7 +77,7 @@ test("Pi runs the HuGR extension through its native read slot", { timeout: 30_00
     },
   ])
 
-  const settingsManager = SettingsManager.inMemory()
+  const settingsManager = SettingsManager.inMemory({ retry: { enabled: false } })
   const modelRuntime = await ModelRuntime.create({
     authPath: join(agentDir, "auth.json"),
     modelsPath: null,
@@ -111,7 +111,23 @@ test("Pi runs the HuGR extension through its native read slot", { timeout: 30_00
     assert.deepEqual(extensionsResult.errors, [])
     assert.deepEqual(session.getActiveToolNames(), ["read"])
     await session.prompt("Inspect the workspace with read.")
-    assert.equal(session.getLastAssistantText(), "Native Read verified.")
+    const reply = session.getLastAssistantText()
+    const terminal = session.messages.filter((entry) => entry.role === "assistant").at(-1)
+    const expected = "Native Read verified."
+    if (reply !== expected || terminal?.stopReason !== "stop") {
+      const observed = session.messages.flatMap((entry) => {
+        if (entry.role === "assistant" && entry.errorMessage) return [`Assistant: ${entry.errorMessage.slice(0, 1_000)}`]
+        if (entry.role !== "toolResult" || !entry.isError) return []
+        const detail = entry.content.flatMap((part) => part.type === "text" ? [part.text] : []).join(" ")
+        return [`${entry.toolName}:${entry.toolCallId}: ${detail.slice(0, 1_000)}`]
+      })
+      assert.fail([
+        `Expected ${JSON.stringify(expected)} with stop. Got ${JSON.stringify(reply)} with ${terminal?.stopReason ?? "no assistant"}.`,
+        `Scripted provider calls: ${scripted.state.callCount}.`,
+        ...observed,
+      ].join("\n"))
+    }
+    assert.equal(scripted.state.callCount, 3)
     assert.equal(scripted.getPendingResponseCount(), 0)
   } finally {
     session.dispose()

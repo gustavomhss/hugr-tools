@@ -21,7 +21,7 @@ const MAX_LINE_LENGTH = 2_000
 const PAGE_LINES = MAX_READ_LINES - 2
 const PAGE_BYTES = MAX_READ_BYTES - 512
 
-export class BinaryFileError extends Schema.TaggedErrorClass<BinaryFileError>()("ReadTool.BinaryFileError", {
+export class BinaryFileError extends Schema.TaggedError<BinaryFileError>()("ReadTool.BinaryFileError", {
   resource: Schema.String,
 }) {
   override get message() {
@@ -29,7 +29,7 @@ export class BinaryFileError extends Schema.TaggedErrorClass<BinaryFileError>()(
   }
 }
 
-export class MediaIngestLimitError extends Schema.TaggedErrorClass<MediaIngestLimitError>()(
+export class MediaIngestLimitError extends Schema.TaggedError<MediaIngestLimitError>()(
   "ReadTool.MediaIngestLimitError",
   {
     resource: Schema.String,
@@ -41,7 +41,7 @@ export class MediaIngestLimitError extends Schema.TaggedErrorClass<MediaIngestLi
   }
 }
 
-export class ReadAcquisitionLimitError extends Schema.TaggedErrorClass<ReadAcquisitionLimitError>()(
+export class ReadAcquisitionLimitError extends Schema.TaggedError<ReadAcquisitionLimitError>()(
   "ReadTool.ReadAcquisitionLimitError",
   {
     resource: Schema.String,
@@ -53,7 +53,7 @@ export class ReadAcquisitionLimitError extends Schema.TaggedErrorClass<ReadAcqui
   }
 }
 
-export class ReadSelectionLimitError extends Schema.TaggedErrorClass<ReadSelectionLimitError>()(
+export class ReadSelectionLimitError extends Schema.TaggedError<ReadSelectionLimitError>()(
   "ReadTool.ReadSelectionLimitError",
   { resource: Schema.String },
 ) {
@@ -62,7 +62,7 @@ export class ReadSelectionLimitError extends Schema.TaggedErrorClass<ReadSelecti
   }
 }
 
-export class ReadOutputBudgetError extends Schema.TaggedErrorClass<ReadOutputBudgetError>()(
+export class ReadOutputBudgetError extends Schema.TaggedError<ReadOutputBudgetError>()(
   "ReadTool.ReadOutputBudgetError",
   {
     resource: Schema.String,
@@ -75,7 +75,7 @@ export class ReadOutputBudgetError extends Schema.TaggedErrorClass<ReadOutputBud
   }
 }
 
-export class MalformedUtf8Error extends Schema.TaggedErrorClass<MalformedUtf8Error>()("ReadTool.MalformedUtf8Error", {
+export class MalformedUtf8Error extends Schema.TaggedError<MalformedUtf8Error>()("ReadTool.MalformedUtf8Error", {
   resource: Schema.String,
 }) {
   override get message() {
@@ -83,7 +83,7 @@ export class MalformedUtf8Error extends Schema.TaggedErrorClass<MalformedUtf8Err
   }
 }
 
-export class OffsetOutOfRangeError extends Schema.TaggedErrorClass<OffsetOutOfRangeError>()(
+export class OffsetOutOfRangeError extends Schema.TaggedError<OffsetOutOfRangeError>()(
   "ReadTool.OffsetOutOfRangeError",
   { offset: Schema.Number },
 ) {
@@ -92,7 +92,7 @@ export class OffsetOutOfRangeError extends Schema.TaggedErrorClass<OffsetOutOfRa
   }
 }
 
-export class PathKindError extends Schema.TaggedErrorClass<PathKindError>()("ReadTool.PathKindError", {
+export class PathKindError extends Schema.TaggedError<PathKindError>()("ReadTool.PathKindError", {
   resource: Schema.String,
   expected: Schema.Literals(["a file", "a file or directory"]),
 }) {
@@ -252,7 +252,7 @@ export const read = Effect.fn("ReadTool.read")(function* (
   if (!before.isFile()) return yield* new PathKindError({ resource, expected: "a file" })
   return yield* Effect.scoped(
     Effect.gen(function* () {
-      const file = yield* fs.open(real, { flag: "r" })
+      const file = yield* fs.open(real)
       const held = yield* fs.fileIdentity(file)
       // Pin the actual open descriptor before deriving or returning any file contents.
       if (!held.isFile() || !FSUtil.sameIdentity(before, held))

@@ -118,7 +118,7 @@ export const CurrentInvocation = Context.Reference<Invocation | undefined>("@orc
   defaultValue: () => undefined,
 })
 
-export class ReferenceError extends Schema.TaggedErrorClass<ReferenceError>()("ReadTool.ReferenceError", {
+export class ReferenceError extends Schema.TaggedError<ReferenceError>()("ReadTool.ReferenceError", {
   reason: Schema.Literals(["malformed", "unavailable", "expired", "inactive", "capacity", "artifact", "invalid-operation"]),
 }) {
   override get message() {

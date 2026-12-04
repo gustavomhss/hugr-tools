@@ -21,7 +21,7 @@ export type Scope = typeof Scope.Type
 export const Receipt = Schema.Struct({ id: Schema.String, scope: Scope })
 export type Receipt = typeof Receipt.Type
 
-export class BaselineError extends Schema.TaggedErrorClass<BaselineError>()("ReadTool.BaselineError", {
+export class BaselineError extends Schema.TaggedError<BaselineError>()("ReadTool.BaselineError", {
   reason: Schema.String,
 }) {
   override get message() {
