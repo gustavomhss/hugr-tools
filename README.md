@@ -55,6 +55,6 @@ Create one reader per workspace session. The workspace root bounds access. Hosts
 
 ## Build and verification
 
-`npm pack` compiles the library and Pi extension. GitHub Actions installs the resulting tarball in a clean consumer on Linux, Windows, and macOS. The tests exercise Read through the library and through an actual Pi session with a local scripted model.
+`npm pack` compiles the library and Pi extension. GitHub Actions installs the resulting tarball in a clean consumer on Linux, Windows, and both Apple silicon and Intel macOS. The tests exercise Read through the library and through an actual Pi session with a local scripted model.
 
 The implementation is derived from [HuGR Orchestra at `ac4f726cc3e2`](https://github.com/gustavomhss/hugr-orchestra/tree/ac4f726cc3e2157615347f20d0c49b3b79126645). Read-specific algorithms were carried over with the MIT notices. The standalone host supplies workspace permission checks, in-memory references, local Git execution, and document workers. See [grammar provenance](src/engine/research-toolkit/wasm/ORIGINS.md) for the WASM assets.

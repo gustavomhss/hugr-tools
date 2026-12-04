@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
@@ -27,6 +27,8 @@ jobs:
         with:
           node-version: "24"
           cache: npm
+      - name: Record Node platform
+        run: node -p 'process.platform + " " + process.arch + " " + process.version'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build npm tarball
         run: npm pack --pack-destination "$RUNNER_TEMP"
